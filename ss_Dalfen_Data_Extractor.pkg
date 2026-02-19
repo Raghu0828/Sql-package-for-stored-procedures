@@ -153,8 +153,6 @@ End
 GO 
 
 
-/* OPEN PAYABLES */
-
 IF OBJECT_ID('sp_Dalfen_OpenPayables') IS NOT NULL
 	DROP PROCEDURE sp_Dalfen_OpenPayables
 	
@@ -363,8 +361,6 @@ End
 GO
 
 
-/* Paid Payables */
-
 IF OBJECT_ID('sp_Dalfen_Paid_payables') IS NOT NULL
     DROP PROCEDURE sp_Dalfen_Paid_payables
 	
@@ -508,7 +504,6 @@ End
 GO
 
 
-/* JOURNAL */
 
 IF OBJECT_ID('sp_Dalfen_Journal') IS NOT NULL
     DROP PROCEDURE sp_Dalfen_Journal
@@ -622,9 +617,6 @@ GO
 
 
 /* MANUAL SECTION */
-
-
-/* OPEN PAYABLES */
 
 
 IF OBJECT_ID('sp_Dalfen_MNVendors') IS NOT NULL
@@ -788,8 +780,6 @@ End
 GO 
 
 
-
-/* OPEN PAYABLES */
 
 
 IF OBJECT_ID('sp_Dalfen_MNOpenPayables') IS NOT NULL
@@ -1000,7 +990,6 @@ End
 GO
 
 
-/* MANUAL PAID PAYABLE */
 
 IF OBJECT_ID('sp_Dalfen_Paid_payables_manual') IS NOT NULL
 	DROP PROCEDURE sp_Dalfen_Paid_payables_manual
@@ -1147,8 +1136,6 @@ GO
 
 
 
-/* MANUAL JOURNAL */
-
 
 IF OBJECT_ID('sp_Dalfen_MNJournal') IS NOT NULL
     DROP PROCEDURE sp_Dalfen_MNJournal
@@ -1262,267 +1249,4 @@ and @Post_Month = convert(varchar,tr.upostdate,101)
 
 End
 
-GO
-
-
-/* INSERT FOR AUTOMATION */
-
-/*VENDOR INSERT */
-
-INSERT INTO ExportData(sCode,
-sName,
-sProcedureName,
-sColumnDelimiter,
-sFilePath,
-sFileName,
-sFileNameFormat,
-sFileExtension,
-bAppend,
-bInActive 
-)
-SELECT 'NSVendor', 'Netsuite Vendor File','sp_Dalfen_Vendors',',','\\asp1.yardi.com\ffs\fusersdefpaths\Dalfens Limited 66211\Live\Netsuite\','Netsuite_Vendor','NODATE','csv',0,0 
-WHERE NOT EXISTS(select 1 from ExportData where scode='NSVendor')
-
-GO
-
-/*OPEN PAYABLES INSERT*/
-
-INSERT INTO ExportData(sCode,
-sName,
-sProcedureName,
-sColumnDelimiter,
-sFilePath,
-sFileName,
-sFileNameFormat,
-sFileExtension,
-bAppend,
-bInActive 
-)
-SELECT 'NSOpnpay', 'Netsuite Open Payables File','sp_Dalfen_OpenPayables',',','\\asp1.yardi.com\ffs\fusersdefpaths\Dalfens Limited 66211\Live\Netsuite\','Netsuite_OpenPayables','NODATE','csv',0,0 
-WHERE NOT EXISTS(select 1 from ExportData where scode='NSOpnpay')
-
-GO
-
-/* PAID PAYABLES INSERT */
-
-INSERT INTO ExportData(sCode,
-sName,
-sProcedureName,
-sColumnDelimiter,
-sFilePath,
-sFileName,
-sFileNameFormat,
-sFileExtension,
-bAppend,
-bInActive 
-)
-SELECT 'NSpadpay', 'Netsuite Paid Payables File','sp_Dalfen_Paid_payables',',','\\asp1.yardi.com\ffs\fusersdefpaths\Dalfens Limited 66211\Live\Netsuite\','Netsuite_PaidPayables','NODATE','csv',0,0 
-WHERE NOT EXISTS(select 1 from ExportData where scode='NSpadpay')
-
-GO
-
-/* JOURNAL INSERT */
-
-INSERT INTO ExportData(sCode,
-sName,
-sProcedureName,
-sColumnDelimiter,
-sFilePath,
-sFileName,
-sFileNameFormat,
-sFileExtension,
-bAppend,
-bInActive 
-)
-SELECT 'NSJE', 'Netsuite Journal File','sp_Dalfen_Journal',',','\\asp1.yardi.com\ffs\fusersdefpaths\Dalfens Limited 66211\Live\Netsuite\','Netsuite_Journal','NODATE','csv',0,0 
-WHERE NOT EXISTS(select 1 from ExportData where scode='NSJE')
-
-GO
-
-
-/* INSERT SECTION FOR MANUAL */
-
-
-/* INSERT FOR MANUAL Vendors */
-
-INSERT INTO ExportData(sCode,
-sName,
-sProcedureName,
-sColumnDelimiter,
-sFilePath,
-sFileName,
-sFileNameFormat,
-sFileExtension,
-bAppend,
-bInActive 
-)
-SELECT 'MNVendor', 'Manual Vendor File','sp_Dalfen_MNVendors',',','\\asp1.yardi.com\ffs\fusersdefpaths\Dalfens Limited 66211\Live\Netsuite\','Manual_Vendor','NODATE','csv',0,0 
-WHERE NOT EXISTS(select 1 from ExportData where scode='MNVendor')
-
-
-/* INSERT OF MANUAL OPEN PAYABLES */ 
-
-
-INSERT INTO ExportData(sCode,
-sName,
-sProcedureName,
-sColumnDelimiter,
-sFilePath,
-sFileName,
-sFileNameFormat,
-sFileExtension,
-bAppend,
-bInActive 
-)
-SELECT 'MNOpnpay', 'Manual Open Payables File','sp_Dalfen_MNOpenPayables',',','\\asp1.yardi.com\ffs\fusersdefpaths\Dalfens Limited 66211\Live\Netsuite\','Manual_OpenPayables','NODATE','csv',0,0 
-WHERE NOT EXISTS(select 1 from ExportData where scode='MNOpnpay')
-
-GO
-
-
-/* INSERT FOR MANUAL PAID PAYABLE */
-
-INSERT INTO ExportData(sCode,
-sName,
-sProcedureName,
-sColumnDelimiter,
-sFilePath,
-sFileName,
-sFileNameFormat,
-sFileExtension,
-bAppend,
-bInActive 
-)
-SELECT 'MNpadpay', 'Manual Paid Payables File','sp_Dalfen_Paid_payables_manual',',','\\asp1.yardi.com\ffs\fusersdefpaths\Dalfens Limited 66211\Live\Netsuite\','Manual_PaidPayables','NODATE','csv',0,0 
-WHERE NOT EXISTS(select 1 from ExportData where scode='MNpadpay')
-
-GO
-
-
-
-/* INSERT OF MANUAL JOURNALS */ 
-
-INSERT INTO ExportData(sCode,
-sName,
-sProcedureName,
-sColumnDelimiter,
-sFilePath,
-sFileName,
-sFileNameFormat,
-sFileExtension,
-bAppend,
-bInActive 
-)
-SELECT 'MNJE', 'Manual Journal File','sp_Dalfen_MNJournal',',','\\asp1.yardi.com\ffs\fusersdefpaths\Dalfens Limited 66211\Live\Netsuite\','Manual_Journal','NODATE','csv',0,0 
-WHERE NOT EXISTS(select 1 from ExportData where scode='MNJE')
-
-GO
-
-
-
-Declare @hmyTask int, @hMyStepTemplate int, @hMyTSStep int
-Declare @TaskCode varchar(8)
-SET @TaskCode = 'NetSuite'
-
-if (select count(*) from TSTask where sCode = @TaskCode)=0
-begin
-    
-	insert into TSTask(sCode,sName,sDesc, bSysTask) values (@TaskCode,'Netsuite Data Extractor','Netsuite Data Extractor', 0)
-	select @hMyStepTemplate = hMy from TSStepTemplate where sCode = 'APPTASK' 
-	
-    set @hMyTask = scope_identity()
-	
-	
-	
-	/*Vendor Data*/
-	
-	 insert into TSStep (hTSStepTemplate, hTSTask, sName, sDesc, iOrder, bInActive, bExecuteOnFailureOnly)
-	 values(@hMyStepTemplate, @hMyTask, 'Create Vendor File', 'Create Vendor File',10,0,NULL)
-	 Set @hMyTSStep = scope_identity()
-	 
-	 insert into TSStepDetail(hTSStep, sName, sValue, bPassword)  values(@hMyTSStep, 'ClassName','YSI.Utils.ExportData.dll#YSI.Utils.ExportData.TaskClasses.ysiExportToFileTask', 0)
-	 insert into TSStepDetail(hTSStep, sName, sValue, bPassword)  values(@hMyTSStep, 'PropertySecurityUser','', 0)
-	 insert into TSStepDetail(hTSStep, sName, sValue, bPassword)  values(@hMyTSStep, 'URL','&Code=NSVendor&1=1', 0)
-	 
-	 
-	 
-	 /*Open Payables data */
-	 
-	 insert into TSStep (hTSStepTemplate, hTSTask, sName, sDesc, iOrder, bInActive, bExecuteOnFailureOnly)
-	 values(@hMyStepTemplate, @hMyTask, 'Create Open Payables File', 'Create Open Payables File',10,0,NULL)
-	 Set @hMyTSStep = scope_identity()
-	 
-	 insert into TSStepDetail(hTSStep, sName, sValue, bPassword)  values(@hMyTSStep, 'ClassName','YSI.Utils.ExportData.dll#YSI.Utils.ExportData.TaskClasses.ysiExportToFileTask', 0)
-	 insert into TSStepDetail(hTSStep, sName, sValue, bPassword)  values(@hMyTSStep, 'PropertySecurityUser','', 0)
-	 insert into TSStepDetail(hTSStep, sName, sValue, bPassword)  values(@hMyTSStep, 'URL','&Code=NSOpnpay&1=1', 0)
-	 
-	 
-	 
-	 /* paid payables data */
-	 
-	 insert into TSStep (hTSStepTemplate, hTSTask, sName, sDesc, iOrder, bInActive, bExecuteOnFailureOnly)
-	 values(@hMyStepTemplate, @hMyTask, 'Create Paid Payables File', 'Create Paid Payables File',10,0,NULL)
-	 Set @hMyTSStep = scope_identity()
-	 
-	 insert into TSStepDetail(hTSStep, sName, sValue, bPassword)  values(@hMyTSStep, 'ClassName','YSI.Utils.ExportData.dll#YSI.Utils.ExportData.TaskClasses.ysiExportToFileTask', 0)
-	 insert into TSStepDetail(hTSStep, sName, sValue, bPassword)  values(@hMyTSStep, 'PropertySecurityUser','', 0)
-	 insert into TSStepDetail(hTSStep, sName, sValue, bPassword)  values(@hMyTSStep, 'URL','&Code=NSpadpay&1=1', 0)
-	  
-	  
-	 /* Journal data */
-	 
-	 insert into TSStep (hTSStepTemplate, hTSTask, sName, sDesc, iOrder, bInActive, bExecuteOnFailureOnly)
-	 values(@hMyStepTemplate, @hMyTask, 'Create Journal File', 'Create Journal File',10,0,NULL)
-	 Set @hMyTSStep = scope_identity()
-	 
-	 insert into TSStepDetail(hTSStep, sName, sValue, bPassword)  values(@hMyTSStep, 'ClassName','YSI.Utils.ExportData.dll#YSI.Utils.ExportData.TaskClasses.ysiExportToFileTask', 0)
-	 insert into TSStepDetail(hTSStep, sName, sValue, bPassword)  values(@hMyTSStep, 'PropertySecurityUser','', 0)
-	 insert into TSStepDetail(hTSStep, sName, sValue, bPassword)  values(@hMyTSStep, 'URL','&Code=NSJE&1=1', 0)  
-	 
-	 
-	 
-	 /*Create Task Scheduler*/
-	  
-	IF NOT EXISTS (
-			SELECT sName
-			FROM TSSchedule
-			WHERE sName = @TaskCode
-			)
-	BEGIN
-		/* Create the Task Schedule */
-		INSERT TSSchedule (
-			hTSTask
-			,hYardiSchedule
-			,sName
-			,sDesc
-			,bInactive
-			,dtLastRun
-			,iStatus
-			,iTimeOut
-			,iPriority
-			,bNotifyOnFailure
-			,sNotifyOnFailureList
-			,bNotifyOnSuccess
-			,sNotifyOnSuccessList
-			,bRunNow
-			)
-		SELECT tsk.hMy AS hTSTask
-			,NULL AS hYardiSchedule
-			,@TaskCode AS sName
-			,'NetSuite Data Extractor' AS sDesc
-			,0 AS bInactive
-			,NULL AS dtLastRun
-			,0 AS iStatus
-			,0 AS iTimeOut
-			,0 AS iPriority
-			,-1 AS bNotifyOnFailure
-			,'' sNotifyOnFailureList
-			,0 AS bNotifyOnSuccess
-			,NULL AS sNotifyOnSuccessList
-			,0 AS bRunNow
-		FROM TSTask tsk
-		WHERE tsk.sCode = @TaskCode;
-	END
-	
-end 	
 //end sql
