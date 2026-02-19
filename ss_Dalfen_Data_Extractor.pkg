@@ -1,0 +1,1528 @@
+//sql
+IF OBJECT_ID('sp_Dalfen_Vendors') IS NOT NULL
+	DROP PROCEDURE sp_Dalfen_Vendors
+	
+GO
+	
+CREATE PROCEDURE sp_Dalfen_Vendors
+as 
+begin
+
+Select 
+  'externalId' externalId,
+  'vendorId' vendorId,
+  'isPerson' isPerson,
+  'isInactive' isInactive,
+  'representingSubsidiary' as representingSubsidiary, 
+  'Name' Name,
+  'Comapny' Comapny,
+  'printOnCheckAs' printOnCheckAs,
+  'category' category,
+  'subsidiary' subsidiary,
+  'Office_telephone' Office_telephone,
+  'Fax_telephone' Fax_telephone,
+  'Email' Email,
+  'Comments' Comments,
+  'EmailPreference' as EmailPreference,
+  'SendTransactionViaEmail' as SendTransactionViaEmail,
+  'SendTransactionViaFax' as SendTransactionViaFax,
+  'SendTransactionViaPrint' as SendTransactionViaPrint,
+  'Address1' as Address1,
+  'address1_attention' as address1_attention,
+  'address1_addressee' as address1_addressee,
+  'address1_phone' as address1_phone,
+  'address1_line1' as address1_line1,
+  'address1_line2' as address1_line2,
+  'City' as City,
+  'State' as State,
+  'Zip' as Zip,
+  'Country' Country,
+  'address1_defaultShipping' as address1_defaultShipping,
+  'address1_defaultBilling' as address1_defaultBilling,
+  'Address2' as Address2,
+  'address2_attention' as address2_attention,
+  'address2_addressee' as address2_addressee,
+  'address2_phone' as address2_phone,
+  'address2_line1' as address2_line1,
+  'address2_line2' as address2_line2,
+  'address2_city' as address2_city,
+  'address2_state' as address2_state,
+  'address2_zipCode' as address2_zipCode,
+  'address2_country' as address2_country,
+  'address2_defaultShipping' as address2_defaultShipping,
+  'address2_defaultBilling' as address2_defaultBilling,
+  'terms' as terms,
+  'defaultpayblesAccount' as defaultpayblesAccount,
+  'Tax_ID' Tax_ID  ,
+  'is1099Eligible' is1099Eligible,
+  'openingBalance' openingBalance,
+  'openingBalanceDate' openingBalanceDate,
+  'openingbalanceaccount' openingbalanceaccount,
+  'purchaseorderquantity' purchaseorderquantity,
+  'purchaseorderamount' purchaseorderamount,
+  'purchaseorderquantitydiff' purchaseorderquantitydiff,
+  'receiptquantity' receiptquantity,
+  'receiptamount' receiptamount,
+  'receiptquantitydiff' receiptquantitydiff,
+  'currency' currency,
+  'additionalCuurrency1' additionalCuurrency1,
+  'additionalCurrency2' additionalCurrency2,
+  'customNameofthefieldLabelofthefield' customNameofthefieldLabelofthefield,
+  'customNameofthefieldLabelofthefield' customNameofthefieldLabelofthefield,
+  'customNameofthefieldLabelofthefield' customNameofthefieldLabelofthefield
+
+  UNION ALL
+
+Select 
+  '"' + Convert(varchar, Ven.HMYPERSON) + '"' as externalId,
+  '"' + ven.UCODE + '"' as vendorId,
+  '"' + (case when ven.bisemployee <> 0 then 'Yes' else 'No' end) + '"' as isPerson,
+  '"' + (case when ven.BINACTIVE <> 0 then 'True' else 'False' end) + '"' as isInactive,
+  '"' + NULL + '"' as representingSubsidiary,
+  '"' + Vper.Sfirstname + '"' as Name,
+  '"' + ven.ULASTNAME + '"' as Comapny,
+  '"' + NULL + '"' as printOnCheckAs,
+  '"' + NULL + '"' as category,
+  '"' + (case when tax.scode ='us' then '3' when tax.scode ='qc' then '7' else '' end) + '"' as subsidiary,
+  '"' + vper.SPHONENUM0 + '"' as Office_telephone,
+  '"' + vper.SPHONENUM2 + '"' as Fax_telephone,
+  '"' + vper.sEmail + '"' as Email,
+  '"' + NULL + '"' as Comments,
+  '"' + NULL + '"' as EmailPreference,
+  '"' + NULL + '"' as SendTransactionViaEmail,
+  '"' + NULL + '"' as SendTransactionViaFax,
+  '"' + NULL + '"' as SendTransactionViaPrint,
+  '"' + vper.sAddr1 + '"' as Address1,
+  '"' + NULL + '"' as address1_attention,
+  '"' + NULL + '"' as address1_addressee,
+  '"' + NULL + '"' as address1_phone,
+  '"' + NULL + '"' as address1_line1,
+  '"' + NULL + '"' as address1_line2,
+  '"' + vper.sCity + '"' as City,
+  '"' + vper.sState + '"' as State,
+  '"' + vper.sZipCode + '"' as Zip,
+  '"' + c_info.scode + '"' as Country,
+  '"' + NULL + '"' as address1_defaultShipping,
+  '"' + NULL + '"' as address1_defaultBilling,
+  '"' + vper.sAddr2 + '"' as Address2,
+  '"' + NULL + '"' as address2_attention,
+  '"' + NULL + '"' as address2_addressee,
+  '"' + NULL + '"' as address2_phone,
+  '"' + NULL + '"' as address2_line1,
+  '"' + NULL + '"' as address2_line2,
+  '"' + NULL + '"' as address2_city,
+  '"' + NULL + '"' as address2_state,
+  '"' + NULL + '"' as address2_zipCode,
+  '"' + NULL + '"' as address2_country,
+  '"' + NULL + '"' as address2_defaultShipping,
+  '"' + NULL + '"' as address2_defaultBilling,
+  '"' + (case when convert(varchar,ven.ipaymentterms) = 0 then '' else convert(varchar,ven.ipaymentterms) end)+ '"' terms,
+  '"' + vacc.scode + '"' as defaultpayblesAccount,
+  '"' + vper.SFEDID + '"' Tax_ID  ,
+  '"' + (case vper.bGets1099 when -1 then 'True' else 'False' End) + '"' as is1099Eligible,
+  '"' + NULL + '"' openingBalance,
+  '"' + NULL + '"' openingBalanceDate,
+  '"' + NULL + '"' openingbalanceaccount,
+  '"' + NULL + '"' purchaseorderquantity,
+  '"' + NULL + '"' purchaseorderamount,
+  '"' + NULL + '"' purchaseorderquantitydiff,
+  '"' + NULL + '"' receiptquantity,
+  '"' + NULL + '"' receiptamount,
+  '"' + NULL + '"' receiptquantitydiff,
+  '"' + NULL + '"' currency,
+  '"' + NULL + '"' additionalCuurrency1,
+  '"' + NULL + '"' additionalCurrency2,
+  '"' + NULL + '"' customNameofthefieldLabelofthefield,
+  '"' + NULL + '"' customNameofthefieldLabelofthefield,
+  '"' + NULL + '"' customNameofthefieldLabelofthefield
+From
+  vendor ven
+  inner Join person vper on (ven.hMyPerson = vper.hMy)
+  Left Join Acct vacc on (ven.HUSUALACCT = vacc.hmy)
+  left join Country_info c_info on (C_info.hmy = vper.hcountry)
+  left Join TaxAuthority tax on tax.hmy = ven.hVATCountry 
+
+Where
+  1 = 1
+  and ven.istatus = 1
+  and ven.sFields3 = 'Yes'
+  and (ven.dtcreated between DATEadd(Month,-1,GETDATE()) and GETDATE() or ven.dtlastmodified between DATEadd(Month,-1,GETDATE()) and GETDATE())
+
+End
+
+GO 
+
+
+/* OPEN PAYABLES */
+
+IF OBJECT_ID('sp_Dalfen_OpenPayables') IS NOT NULL
+	DROP PROCEDURE sp_Dalfen_OpenPayables
+	
+GO
+
+
+CREATE PROCEDURE sp_Dalfen_OpenPayables
+as 
+begin
+
+select 
+    'externalId' externalId,
+    'tranId' tranId,
+    'vendor' vendor,
+    'Subsidiary' Subsidiary,
+    'account' account,
+    'currency' currency,
+    'exchangeRate' exchangeRate,
+    'tranDate' tranDate,
+    'postingPeriod' postingPeriod,
+    'dueDate' dueDate,
+    'memo' memo,
+    'purchaseItemLine_Item' purchaseItemLine_Item,
+    'purchaseItemLine_Quantity' purchaseItemLine_Quantity,
+    'purchaseItemLine_Description' purchaseItemLine_Description,
+    'purchaseItemLine_Rate' purchaseItemLine_Rate,
+    'purchaseItemLine_department' purchaseItemLine_department,
+    'purchaseItemLine_class' purchaseItemLine_class,
+    'purchaseItemLine_location' purchaseItemLine_location,
+    'purchaseExpenseLine_Category' purchaseExpenseLine_Category,
+    'purchaseExpenseLine_account' purchaseExpenseLine_account,
+    'purchaseExpenseLine_amount' purchaseExpenseLine_amount,
+    'purchaseExpenseLine_department' purchaseExpenseLine_department,
+    'purchaseExpenseLine_class' purchaseExpenseLine_class,
+    'purchaseExpenseLine_location' purchaseExpenseLine_location,
+    'terms' terms,
+    'customNameofthefieldLabelofthefield' customNameofthefieldLabelofthefield,
+    'customNameofthefieldLabelofthefield' customNameofthefieldLabelofthefield,
+    'purchaseItemLine_customField1' purchaseItemLine_customField1,
+    'purchaseItemLine_customField2' purchaseItemLine_customField2
+
+ UNION ALL
+
+Select
+    '"' + convert(varchar,v.hmyperson) + '"' externalId,
+    '"' + 'P-' + convert(varchar, tr.hMy - 300000000) + '"' tranId,
+    '"' + v.ucode + '"' vendor,
+    '"' + (case when o.ucode='lcaddlp' then '4' when o.ucode='ldimgmnt' then '3' else '' end) + '"' Subsidiary,
+    '"' + dbo.AcctTreeFormat(a1.scode,'????-???') + '"' account,
+    '"' + (case when inc.scode='usd' then '1' when inc.scode ='cad' then '3' else '' end) + '"' as currency,
+    '"' + convert(varchar,tr.dExchRate) + '"' exchangeRate,
+    '"' + format(tr.SDATEOCCURRED,'MM/dd/yyyy') + '"' tranDate,
+    '"' + format(tr.UPOSTDATE,'MMM yyyy') + '"' postingPeriod,
+    '"' + format(tr.SOTHERDATE1,'MM/dd/yyyy') + '"' dueDate,
+    '"' + (case when isnull(dt.sNotes, '') = '' then tr.sNotes else dt.sNotes end) + '"' memo,
+    '"' + Null + '"' purchaseItemLine_Item,
+    '"' + Null + '"' purchaseItemLine_Quantity,
+    '"' + Null + '"' purchaseItemLine_Description,
+    '"' + Null + '"' purchaseItemLine_Rate,
+    '"' + dt.sSegment1 + '"' purchaseItemLine_department,
+    '"' + dt.sSegment2 + '"' purchaseItemLine_class,
+    '"' + Null + '"' purchaseItemLine_location,
+    '"' + Null + '"' purchaseExpenseLine_Category,
+    '"' + dbo.AcctTreeFormat(a.scode,'????-???') + '"' purchaseExpenseLine_account,
+    '"' + convert(varchar,dt.stranamount) + '"' purchaseExpenseLine_amount,
+    '"' + dt.sSegment1 +'"' purchaseExpenseLine_department,
+    '"' + dt.sSegment2 +'"' purchaseExpenseLine_class,
+    '"' + Null + '"' purchaseExpenseLine_location,
+    '"' + (case when convert(varchar,v.ipaymentterms) = 0 then '' else convert(varchar,v.ipaymentterms) end)+ '"' terms,
+    '"' + Null + '"' customNameofthefieldLabelofthefield,
+    '"' + Null + '"' customNameofthefieldLabelofthefield,
+    '"' + Null + '"' purchaseItemLine_customField1,
+    '"' + Null + '"' purchaseItemLine_customField2
+from Trans tr
+     inner join detail dt on dt.hinvorrec = tr.hmy
+     left join person ps on tr.hPerson = ps.hMy
+     left join vendor v on ps.hmy=v.hmyperson
+     left join property p on p.hMy = dt.hProp
+     left join Lockout lck on p.hmy = lck.hProp
+     left join Param par on par.hChart = lck.hChart
+     left join acct a on a.hMy = dt.hAcct
+     left join acct a1 on tr.HACCRUALACCT=a1.hmy
+     left join INTCURRENCY_INFO inc on inc.hmy=tr.hBaseCurrency
+     left join owner o on o.hMyPerson = p.hLegalentity
+	
+Where 1=1
+and tr.iType = 3
+and tr.iSubType <> 2
+and tr.voider = 0
+and tr.hMy = dt.hInvOrRec
+and dt.hInvOrRec between 300000000
+and 400000000
+and dt.hProp = p.hMy
+and dt.hAcct = a.hMy
+and tr.hPerson = ps.hMy
+and (
+dt.hChkOrChg IS NULL
+or dt.hChkOrChg between 200000000
+and 300000000
+)
+and (
+dt.cashPost IS NULL
+)
+and NOT Exists (
+select
+1
+from
+trans trv
+where
+trv.hMy = tr.hParent1
+and trv.hParent1 = tr.hMy
+and trv.hMy between 300000000
+and 400000000
+and trv.iType = 3
+and trv.voider = -1
+and tr.voided = -1
+)
+and isnull(tr.hFunding, 0) = 0
+and tr.stotalamount<>0
+and o.ucode in ('lcaddlp','ldimgmnt')
+and tr.upostdate = convert ( date, dateadd(month,-1, Dateadd(day, -Day(GetDate())+1,Getdate())))
+
+UNION ALL
+
+Select
+    '"' + convert(varchar,v.hmyperson) + '"' externalId,
+    '"' + 'P-' + convert(varchar, tr.hMy - 300000000) + '"' tranId,
+    '"' + v.ucode + '"' vendor,
+    '"' + (case when o.ucode='ldalfens' then '7' else '' end) + '"' Subsidiary,
+    '"' + dbo.AcctTreeFormat(a1.scode,'????-???') + '"' account,
+    '"' + (case when inc.scode='usd' then '1' when inc.scode ='cad' then '3' else '' end) + '"' as currency,
+    '"' + convert(varchar,tr.dExchRate) + '"' exchangeRate,
+    '"' + format(tr.SDATEOCCURRED,'MM/dd/yyyy') + '"' tranDate,
+    '"' + format(tr.UPOSTDATE,'MMM yyyy') + '"' postingPeriod,
+    '"' + format(tr.SOTHERDATE1,'MM/dd/yyyy') + '"' dueDate,
+    '"' + (case when isnull(dt.sNotes, '') = '' then tr.sNotes else dt.sNotes end) + '"' memo,
+    '"' + Null + '"' purchaseItemLine_Item,
+    '"' + Null + '"' purchaseItemLine_Quantity,
+    '"' + Null + '"' purchaseItemLine_Description,
+    '"' + Null + '"' purchaseItemLine_Rate,
+    '"' + dt.sSegment1 + '"' purchaseItemLine_department,
+    '"' + dt.sSegment2 + '"' purchaseItemLine_class,
+    '"' + Null + '"' purchaseItemLine_location,
+    '"' + Null + '"' purchaseExpenseLine_Category,
+    '"' + dbo.AcctTreeFormat(a.scode,'????-???') + '"' purchaseExpenseLine_account,
+    '"' + convert(varchar,dt.stranamount) + '"' purchaseExpenseLine_amount,
+    '"' + dt.sSegment1 + '"' purchaseExpenseLine_department,
+    '"' + dt.sSegment2 + '"' purchaseExpenseLine_class,
+    '"' + Null + '"' purchaseExpenseLine_location,
+    '"' + (case when convert(varchar,v.ipaymentterms) = 0 then '' else convert(varchar,v.ipaymentterms) end)+ '"' terms,
+    '"' + Null + '"' customNameofthefieldLabelofthefield,
+    '"' + Null + '"' customNameofthefieldLabelofthefield,
+    '"' + Null + '"' purchaseItemLine_customField1,
+    '"' + Null + '"' purchaseItemLine_customField2
+from Trans tr
+     inner join detail dt on dt.hinvorrec = tr.hmy
+     left join person ps on tr.hPerson = ps.hMy
+     left join vendor v on ps.hmy=v.hmyperson
+     left join property p on p.hMy = dt.hProp
+     left join Lockout lck on p.hmy = lck.hProp
+     left join Param par on par.hChart = lck.hChart
+     left join acct a on a.hMy = dt.hAcct
+     left join acct a1 on tr.HACCRUALACCT=a1.hmy
+     left join INTCURRENCY_INFO inc on inc.hmy=tr.hBaseCurrency
+     left join owner o on o.hMyPerson = p.hLegalentity
+Where 1=1
+and tr.iType = 3
+and tr.iSubType <> 2
+and tr.voider = 0
+and tr.hMy = dt.hInvOrRec
+and dt.hInvOrRec between 300000000
+and 400000000
+and dt.hProp = p.hMy
+and dt.hAcct = a.hMy
+and tr.hPerson = ps.hMy
+and (
+dt.hChkOrChg IS NULL
+or dt.hChkOrChg between 200000000
+and 300000000
+)
+and (
+dt.cashPost IS NULL
+)
+and NOT Exists (
+select
+1
+from
+trans trv
+where
+trv.hMy = tr.hParent1
+and trv.hParent1 = tr.hMy
+and trv.hMy between 300000000
+and 400000000
+and trv.iType = 3
+and trv.voider = -1
+and tr.voided = -1
+)
+and isnull(tr.hFunding, 0) = 0
+and tr.stotalamount<>0
+and o.ucode='ldalfens'
+and p.scode in ('dalf090','dalf149')
+and tr.upostdate = convert ( date, dateadd(month,-1, Dateadd(day, -Day(GetDate())+1,Getdate())))
+
+End
+
+GO
+
+
+/* Paid Payables */
+
+IF OBJECT_ID('sp_Dalfen_Paid_payables') IS NOT NULL
+    DROP PROCEDURE sp_Dalfen_Paid_payables
+	
+GO
+
+CREATE PROCEDURE sp_Dalfen_Paid_payables
+as
+Begin
+
+Select 
+    'externalId' externalId,
+    'tranld' tranld, 
+    'payableAccountRef' payableAccountRef,
+    'vendorRef' vendorRef,
+    'SubsidiaryRef' SubsidiaryRef,
+    'Address' Address,
+    'tranDate' tranDate,
+    'postingPeriodRef' postingPeriodRef,
+    'exchangeRate' exchangeRate,
+    'currencyRef' currencyRef,
+    'ToBePrinted' ToBePrinted,
+    'Voucher' Voucher,
+    'Check#' Check#,
+    'memo' memo,
+    'departmentRef' departmentRef,
+    'classRef' classRef,
+    'locationRef' locationRef,
+    'customNameofthefieldLabelofthefield' customNameofthefieldLabelofthefield,
+    'customNameofthefieldLabelofthefield' customNameofthefieldLabelofthefield,
+    'applyLine1_tranIdRef' applyLine1_tranIdRef,
+    'applyLine1_discountAmount' applyLine1_discountAmount,
+    'applyLine1_paymentAmount'applyLine1_paymentAmount
+
+Union All 
+
+Select  
+    '"' + convert(varchar,ps.hmy) + '"' as externalId,
+    '"' + convert(VARCHAR(10), TR.hMy - 300000000) + '"' tranld, 
+    '"' + dbo.AcctTreeFormat(ac.scode,'????-???') + '"' payableAccountRef,
+    '"' + ps.ucode + '"' as vendorRef,
+    '"' + (case when o.ucode='lcaddlp' then '4' when o.ucode='ldimgmnt' then '3' else '' end) + '"' as SubsidiaryRef,
+    '"' + Null + '"' Address,
+    '"' + format(tc.SDATEOCCURRED,'MM/dd/yyyy') + '"' tranDate,
+    '"' + format(tc.upostdate,'MMM yyyy') + '"' postingPeriodRef,
+    '"' + convert(Varchar,tr.dExchRate) + '"' exchangeRate,
+    '"' + (case when ic.scode='usd' then '1' when ic.scode ='cad' then '3' else '' end) + '"' currencyRef,
+    '"' + Null + '"' ToBePrinted,
+    '"' + Null + '"' Voucher,
+    '"' + Convert(varchar,tc.uref) + '"' Check#,
+    '"' + (case when isnull(d.sNotes, '') = '' then tr.sNotes else d.sNotes end) + '"' memo,
+    '"' + d.ssegment1 + '"' departmentRef,
+    '"' + d.ssegment2 + '"' classRef,
+    '"' + d.ssegment3 + '"' locationRef,
+    '"' + Null + '"' customNameofthefieldLabelofthefield,
+    '"' + Null + '"' customNameofthefieldLabelofthefield,
+    '"' + 'P-' + tr.uref + '"' applyLine1_tranIdRef,
+    '"' + Null + '"' applyLine1_discountAmount,
+    '"' + convert(varchar,d.stranamount) + '"' applyLine1_paymentAmount
+from
+    Trans tr
+    inner join detail d on d.hinvorrec = tr.hmy
+    left Join Trans tc on tc.hmy = d.hChkOrChg 
+    left join person ps on tr.hPerson = ps.hMy
+    left join property p on p.hMy = d.hProp
+    left join Lockout lck on p.hmy = lck.hProp
+    left join Param par on par.hChart = lck.hChart
+    left join acct a on a.hMy = d.hAcct
+    left join acct ac on ac.hmy = tr.HACCRUALACCT
+    left join INTCURRENCY_INFO ic on tr.htrancurrency = ic.hmy
+    LEFT join owner o on o.hMyPerson = p.hLegalentity
+Where
+    tr.iType = 3
+    and tr.hMy between 300000000 and 400000000
+    and tr.iSubType <> 2
+    and tr.voider = 0
+    and tr.hMy = d.hInvOrRec
+    and d.hInvOrRec between 300000000 and 400000000
+    and d.hProp = p.hMy
+    and d.hAcct = a.hMy
+    and ac.hmy = tr.HACCRUALACCT
+    and tr.hPerson = ps.hMy
+    and d.hChkOrChg between 200000000 and 300000000
+    and o.ucode in  ('lcaddlp','ldimgmnt')
+	and tr.upostdate = convert ( date, dateadd(month,-1, Dateadd(day, -Day(GetDate())+1,Getdate())))
+
+Union all
+
+Select  
+    '"' + convert(varchar,ps.hmy) + '"' as externalId,
+    '"' + convert(VARCHAR(10), TR.hMy - 300000000) + '"' tranld, 
+    '"' + dbo.AcctTreeFormat(ac.scode,'????-???') + '"' payableAccountRef,
+    '"' + ps.ucode + '"' as vendorRef,
+    '"' + (case when o.ucode='ldalfens' then '7' else '' end) + '"' as SubsidiaryRef,
+    '"' + Null + '"' Address,
+    '"' + format(tc.SDATEOCCURRED,'MM/dd/yyyy') + '"' tranDate,
+    '"' + format(tc.upostdate,'MMM yyyy') + '"' postingPeriodRef,
+    '"' + convert(Varchar,tr.dExchRate) + '"' exchangeRate,
+    '"' + (case when ic.scode='usd' then '1' when ic.scode ='cad' then '3' else '' end) + '"'  currencyRef,
+    '"' + Null + '"' ToBePrinted,
+    '"' + Null + '"' Voucher,
+    '"' + Convert(varchar,tc.uref) + '"' Check#,
+    '"' + (case when isnull(d.sNotes, '') = '' then tr.sNotes else d.sNotes end) + '"' memo,
+    '"' + d.ssegment1 + '"' departmentRef,
+    '"' + d.ssegment2 + '"' classRef,
+    '"' + d.ssegment3 + '"' locationRef,
+    '"' + Null + '"' customNameofthefieldLabelofthefield,
+    '"' + Null + '"' customNameofthefieldLabelofthefield,
+    '"' + 'P-' + tr.uref + '"' applyLine1_tranIdRef,
+    '"' + Null + '"' applyLine1_discountAmount,
+    '"' + convert(varchar,d.stranamount) + '"' applyLine1_paymentAmount
+from
+    Trans tr
+    inner join detail d on d.hinvorrec = tr.hmy
+    left Join Trans tc on tc.hmy = d.hChkOrChg 
+    left join person ps on tr.hPerson = ps.hMy
+    left join property p on p.hMy = d.hProp
+    left join Lockout lck on p.hmy = lck.hProp
+    left join Param par on par.hChart = lck.hChart
+    left join acct a on a.hMy = d.hAcct
+    left join acct ac on ac.hmy = tr.HACCRUALACCT
+    left join INTCURRENCY_INFO ic on tr.htrancurrency = ic.hmy
+    LEFT join owner o on o.hMyPerson = p.hLegalentity
+Where
+    tr.iType = 3
+    and tr.hMy between 300000000 and 400000000
+    and tr.iSubType <> 2
+    and tr.voider = 0
+    and tr.hMy = d.hInvOrRec
+    and d.hInvOrRec between 300000000 and 400000000
+    and d.hProp = p.hMy
+    and d.hAcct = a.hMy
+    and ac.hmy = tr.HACCRUALACCT
+    and tr.hPerson = ps.hMy
+    and d.hChkOrChg between 200000000 and 300000000
+    and o.ucode in  ('ldalfens')
+    and p.scode in ('dalf090', 'dalf149')
+	and tr.upostdate = convert ( date, dateadd(month,-1, Dateadd(day, -Day(GetDate())+1,Getdate())))
+	
+End
+
+GO
+
+
+/* JOURNAL */
+
+IF OBJECT_ID('sp_Dalfen_Journal') IS NOT NULL
+    DROP PROCEDURE sp_Dalfen_Journal
+	
+GO	
+	
+
+CREATE PROCEDURE sp_Dalfen_Journal
+as
+Begin
+
+select 
+	'tranId' tranId,
+	'subsidiary' subsidiary,
+	'currency' currency,
+	'exchangeRate' exchangeRate,
+	'postingPeriod' postingPeriod,
+	'tranDate' tranDate,
+	'reversalDate' reversalDate,
+	'isDeferred' isDeferred,
+	'journalItemLine_accountRef' journalItemLine_accountRef,
+	'journalItemLine_debitAmount' journalItemLine_debitAmount,
+	'journalItemLine_creditAmoun' journalItemLine_creditAmount,
+	'journalItemLine_memo' journalItemLine_memo,
+	'journalItemLine_entityRef' journalItemLine_entityRef,
+	'journalItemLine_departmentRef' journalItemLine_departmentRef,
+	'journalItemLine_classRef' journalItemLine_classRef,
+	'journalItemLine_locationRef' journalItemLine_locationRef,
+	'journalItemLine_taxCodeRef' journalItemLine_taxCodeRef,
+	'journalItemLine_taxCodeAmount' journalItemLine_taxCodeAmount
+
+Union all
+
+select
+	'"' + 'J-' + convert(varchar, tr.hMy - 1000000000) + '"'  tranId,
+	'"' + (case when o.ucode='lcaddlp' then '4' when o.ucode='ldimgmnt' then '3' else '' end) + '"' subsidiary,
+	'"' + (case when inc.scode='usd' then '1' when inc.scode ='cad' then '3' else '' end) + '"' as currency,
+	'"' + Convert(varchar,dt.dExchRate) + '"' exchangeRate,
+	'"' + format(tr.UPOSTDATE,'MMM yyyy') + '"' postingPeriod,
+	'"' + format(tr.SDATECREATED,'MM/dd/yyyy') + '"' tranDate,
+	'"' + (case when tr.hparent1=0 then '' else format(tr.SOTHERDATE1,'MM/dd/yyyy') end) + '"' as reversalDate,
+	'"' + (case when tr.hparent1=0 then 'False' else 'True' end) + '"' as isDeferred,
+	'"' + dbo.AcctTreeFormat(a.scode,'????-???') + '"' journalItemLine_accountRef,
+	'"' + (case when convert(varchar,dt.samount) > '0' then convert(varchar,dt.samount) else '0' end) + '"' journalItemLine_debitAmount,
+	'"' + (case when convert(varchar,dt.samount) < '0' then convert(varchar,dt.samount) else '0'end) + '"' journalItemLine_creditAmount,
+	'"' + tr.snotes + '"' journalItemLine_memo,
+	'"' + Null + '"' journalItemLine_entityRef,
+	'"' + dt.ssegment1 + '"' journalItemLine_departmentRef,
+	'"' + Null + '"' journalItemLine_classRef,
+	'"' + Null + '"' journalItemLine_locationRef,
+	'"' + Null + '"' journalItemLine_taxCodeRef,
+	'"' + Null + '"' journalItemLine_taxCodeAmount
+from Trans tr
+     left join detail dt on dt.hinvorrec = tr.hmy
+     left join person ps on tr.hPerson = ps.hMy
+     left join vendor v on ps.hmy=v.hmyperson
+     left join property p on p.hMy = dt.hProp
+     left join acct a on a.hMy = dt.hAcct
+     left join INTCURRENCY_INFO inc on inc.hmy=dt.htrancurrency
+     left join owner o on o.hMyPerson = p.hLegalentity
+Where 1=1
+and tr.iType = 10
+and tr.hMy = dt.hInvOrRec
+and dt.hProp = p.hMy
+and dt.hAcct = a.hMy
+and o.ucode in ('lcaddlp','ldimgmnt')
+and tr.upostdate = convert ( date, dateadd(month,-1, Dateadd(day, -Day(GetDate())+1,Getdate())))
+
+Union all 
+
+select
+	'"' + 'J-' + convert(varchar, tr.hMy - 1000000000) + '"' tranId,
+	'"' + (case when o.ucode='ldalfens' then '7' else '' end) + '"' subsidiary,
+	'"' + (case when inc.scode='usd' then '1' when inc.scode ='cad' then '3' else '' end) + '"' as currency,
+	'"' + Convert(varchar,dt.dExchRate) + '"' exchangeRate,
+	'"' + format(tr.UPOSTDATE,'MMM yyyy') + '"' postingPeriod,
+	'"' + format(tr.SDATECREATED,'MM/dd/yyyy') + '"' tranDate,
+	'"' + (case when tr.hparent1=0 then '' else format(tr.SOTHERDATE1,'MM/dd/yyyy') end) + '"' as reversalDate,
+	'"' + (case when tr.hparent1=0 then 'False' else 'True' end) + '"' as isDeferred,
+	'"' + dbo.AcctTreeFormat(a.scode,'????-???') + '"' journalItemLine_accountRef,
+	'"' + (case when convert(varchar,dt.samount) > '0' then convert(varchar,dt.samount) else '0' end) + '"' journalItemLine_debitAmount,
+	'"' + (case when convert(varchar,dt.samount) < '0' then convert(varchar,dt.samount) else '0' end) + '"' journalItemLine_creditAmount,
+	'"' + tr.snotes + '"' journalItemLine_memo,
+	'"' + Null + '"' journalItemLine_entityRef,
+	'"' + dt.ssegment1 + '"' journalItemLine_departmentRef,
+	'"' + Null + '"' journalItemLine_classRef,
+	'"' + Null + '"' journalItemLine_locationRef,
+	'"' + Null + '"' journalItemLine_taxCodeRef,
+	'"' + Null + '"' journalItemLine_taxCodeAmount
+from Trans tr
+     left join detail dt on dt.hinvorrec = tr.hmy
+     left join person ps on tr.hPerson = ps.hMy
+     left join vendor v on ps.hmy=v.hmyperson
+     left join property p on p.hMy = dt.hProp
+     left join acct a on a.hMy = dt.hAcct
+     left join INTCURRENCY_INFO inc on inc.hmy=dt.htrancurrency
+     left join owner o on o.hMyPerson = p.hLegalentity
+Where 1=1
+and tr.iType = 10
+and tr.hMy = dt.hInvOrRec
+and dt.hProp = p.hMy
+and dt.hAcct = a.hMy
+and o.ucode = 'ldalfens'
+and p.scode in ('dalf090','dalf149')
+and tr.upostdate = convert ( date, dateadd(month,-1, Dateadd(day, -Day(GetDate())+1,Getdate())))
+
+End
+
+GO
+
+
+
+/* MANUAL SECTION */
+
+
+/* OPEN PAYABLES */
+
+
+IF OBJECT_ID('sp_Dalfen_MNVendors') IS NOT NULL
+	DROP PROCEDURE sp_Dalfen_MNVendors
+	
+GO
+	
+CREATE PROCEDURE sp_Dalfen_MNVendors
+(@FromDate datetime,
+@ToDate datetime)
+
+as 
+
+set @FromDate = convert(varchar, @FromDate, 101)
+set @ToDate = convert(varchar, @ToDate, 101)
+
+begin
+
+Select 
+  'externalId' externalId,
+  'vendorId' vendorId,
+  'isPerson' isPerson,
+  'isInactive' isInactive,
+  'representingSubsidiary' as representingSubsidiary, 
+  'Name' Name,
+  'Comapny' Comapny,
+  'printOnCheckAs' printOnCheckAs,
+  'category' category,
+  'subsidiary' subsidiary,
+  'Office_telephone' Office_telephone,
+  'Fax_telephone' Fax_telephone,
+  'Email' Email,
+  'Comments' Comments,
+  'EmailPreference' as EmailPreference,
+  'SendTransactionViaEmail' as SendTransactionViaEmail,
+  'SendTransactionViaFax' as SendTransactionViaFax,
+  'SendTransactionViaPrint' as SendTransactionViaPrint,
+  'Address1' as Address1,
+  'address1_attention' as address1_attention,
+  'address1_addressee' as address1_addressee,
+  'address1_phone' as address1_phone,
+  'address1_line1' as address1_line1,
+  'address1_line2' as address1_line2,
+  'City' as City,
+  'State' as State,
+  'Zip' as Zip,
+  'Country' Country,
+  'address1_defaultShipping' as address1_defaultShipping,
+  'address1_defaultBilling' as address1_defaultBilling,
+  'Address2' as Address2,
+  'address2_attention' as address2_attention,
+  'address2_addressee' as address2_addressee,
+  'address2_phone' as address2_phone,
+  'address2_line1' as address2_line1,
+  'address2_line2' as address2_line2,
+  'address2_city' as address2_city,
+  'address2_state' as address2_state,
+  'address2_zipCode' as address2_zipCode,
+  'address2_country' as address2_country,
+  'address2_defaultShipping' as address2_defaultShipping,
+  'address2_defaultBilling' as address2_defaultBilling,
+  'terms' as terms,
+  'defaultpayblesAccount' as defaultpayblesAccount,
+  'Tax_ID' Tax_ID  ,
+  'is1099Eligible' is1099Eligible,
+  'openingBalance' openingBalance,
+  'openingBalanceDate' openingBalanceDate,
+  'openingbalanceaccount' openingbalanceaccount,
+  'purchaseorderquantity' purchaseorderquantity,
+  'purchaseorderamount' purchaseorderamount,
+  'purchaseorderquantitydiff' purchaseorderquantitydiff,
+  'receiptquantity' receiptquantity,
+  'receiptamount' receiptamount,
+  'receiptquantitydiff' receiptquantitydiff,
+  'currency' currency,
+  'additionalCuurrency1' additionalCuurrency1,
+  'additionalCurrency2' additionalCurrency2,
+  'customNameofthefieldLabelofthefield' customNameofthefieldLabelofthefield,
+  'customNameofthefieldLabelofthefield' customNameofthefieldLabelofthefield,
+  'customNameofthefieldLabelofthefield' customNameofthefieldLabelofthefield
+
+  UNION ALL
+
+Select 
+  '"' + Convert(varchar, Ven.HMYPERSON) + '"' as externalId,
+  '"' + ven.UCODE + '"' as vendorId,
+  '"' + (case when ven.bisemployee <> 0 then 'Yes' else 'No' end) + '"' as isPerson,
+  '"' + (case when ven.BINACTIVE <> 0 then 'True' else 'False' end) + '"' as isInactive,
+  '"' + NULL + '"' as representingSubsidiary,
+  '"' + Vper.Sfirstname + '"' as Name,
+  '"' + ven.ULASTNAME + '"' as Comapny,
+  '"' + NULL + '"' as printOnCheckAs,
+  '"' + NULL + '"' as category,
+  '"' + (case when tax.scode ='us' then '3' when tax.scode ='qc' then '7' else '' end) + '"' as subsidiary,
+  '"' + vper.SPHONENUM0 + '"' as Office_telephone,
+  '"' + vper.SPHONENUM2 + '"' as Fax_telephone,
+  '"' + vper.sEmail + '"' as Email,
+  '"' + NULL + '"' as Comments,
+  '"' + NULL + '"' as EmailPreference,
+  '"' + NULL + '"' as SendTransactionViaEmail,
+  '"' + NULL + '"' as SendTransactionViaFax,
+  '"' + NULL + '"' as SendTransactionViaPrint,
+  '"' + vper.sAddr1 + '"' as Address1,
+  '"' + NULL + '"' as address1_attention,
+  '"' + NULL + '"' as address1_addressee,
+  '"' + NULL + '"' as address1_phone,
+  '"' + NULL + '"' as address1_line1,
+  '"' + NULL + '"' as address1_line2,
+  '"' + vper.sCity + '"' as City,
+  '"' + vper.sState + '"' as State,
+  '"' + vper.sZipCode + '"' as Zip,
+  '"' + c_info.scode + '"' as Country,
+  '"' + NULL + '"' as address1_defaultShipping,
+  '"' + NULL + '"' as address1_defaultBilling,
+  '"' + vper.sAddr2 + '"' as Address2,
+  '"' + NULL + '"' as address2_attention,
+  '"' + NULL + '"' as address2_addressee,
+  '"' + NULL + '"' as address2_phone,
+  '"' + NULL + '"' as address2_line1,
+  '"' + NULL + '"' as address2_line2,
+  '"' + NULL + '"' as address2_city,
+  '"' + NULL + '"' as address2_state,
+  '"' + NULL + '"' as address2_zipCode,
+  '"' + NULL + '"' as address2_country,
+  '"' + NULL + '"' as address2_defaultShipping,
+  '"' + NULL + '"' as address2_defaultBilling,
+  '"' + (case when convert(varchar,ven.ipaymentterms) = 0 then '' else convert(varchar,ven.ipaymentterms) end)+ '"' terms,
+  '"' + vacc.scode + '"' as defaultpayblesAccount,
+  '"' + vper.SFEDID + '"' Tax_ID  ,
+  '"' + (case vper.bGets1099 when -1 then 'True' else 'False' End) + '"' as is1099Eligible,
+  '"' + NULL + '"' openingBalance,
+  '"' + NULL + '"' openingBalanceDate,
+  '"' + NULL + '"' openingbalanceaccount,
+  '"' + NULL + '"' purchaseorderquantity,
+  '"' + NULL + '"' purchaseorderamount,
+  '"' + NULL + '"' purchaseorderquantitydiff,
+  '"' + NULL + '"' receiptquantity,
+  '"' + NULL + '"' receiptamount,
+  '"' + NULL + '"' receiptquantitydiff,
+  '"' + NULL + '"' currency,
+  '"' + NULL + '"' additionalCuurrency1,
+  '"' + NULL + '"' additionalCurrency2,
+  '"' + NULL + '"' customNameofthefieldLabelofthefield,
+  '"' + NULL + '"' customNameofthefieldLabelofthefield,
+  '"' + NULL + '"' customNameofthefieldLabelofthefield
+From
+  vendor ven
+  inner Join person vper on (ven.hMyPerson = vper.hMy)
+  Left Join Acct vacc on (ven.HUSUALACCT = vacc.hmy)
+  left join Country_info c_info on (C_info.hmy = vper.hcountry)
+  left Join TaxAuthority tax on tax.hmy = ven.hVATCountry 
+
+Where
+  1 = 1
+  and ven.istatus = 1
+  and ven.sFields3 = 'Yes'
+  and ven.dtcreated between @FromDate and @ToDate
+
+End
+
+GO 
+
+
+
+/* OPEN PAYABLES */
+
+
+IF OBJECT_ID('sp_Dalfen_MNOpenPayables') IS NOT NULL
+	DROP PROCEDURE sp_Dalfen_MNOpenPayables
+	
+GO
+
+
+CREATE PROCEDURE sp_Dalfen_MNOpenPayables
+ @Entity varchar(30),
+ @Post_Month varchar(10)
+
+as 
+begin
+
+select 
+    'externalId' externalId,
+    'tranId' tranId,
+    'vendor' vendor,
+    'Subsidiary' Subsidiary,
+    'account' account,
+    'currency' currency,
+    'exchangeRate' exchangeRate,
+    'tranDate' tranDate,
+    'postingPeriod' postingPeriod,
+    'dueDate' dueDate,
+    'memo' memo,
+    'purchaseItemLine_Item' purchaseItemLine_Item,
+    'purchaseItemLine_Quantity' purchaseItemLine_Quantity,
+    'purchaseItemLine_Description' purchaseItemLine_Description,
+    'purchaseItemLine_Rate' purchaseItemLine_Rate,
+    'purchaseItemLine_department' purchaseItemLine_department,
+    'purchaseItemLine_class' purchaseItemLine_class,
+    'purchaseItemLine_location' purchaseItemLine_location,
+    'purchaseExpenseLine_Category' purchaseExpenseLine_Category,
+    'purchaseExpenseLine_account' purchaseExpenseLine_account,
+    'purchaseExpenseLine_amount' purchaseExpenseLine_amount,
+    'purchaseExpenseLine_department' purchaseExpenseLine_department,
+    'purchaseExpenseLine_class' purchaseExpenseLine_class,
+    'purchaseExpenseLine_location' purchaseExpenseLine_location,
+    'terms' terms,
+    'customNameofthefieldLabelofthefield' customNameofthefieldLabelofthefield,
+    'customNameofthefieldLabelofthefield' customNameofthefieldLabelofthefield,
+    'purchaseItemLine_customField1' purchaseItemLine_customField1,
+    'purchaseItemLine_customField2' purchaseItemLine_customField2
+
+ UNION ALL
+
+Select
+    '"' + convert(varchar,v.hmyperson) + '"' externalId,
+    '"' + 'P-' + convert(varchar, tr.hMy - 300000000) + '"' tranId,
+    '"' + v.ucode + '"' vendor,
+    '"' + (case when o.ucode='lcaddlp' then '4' when o.ucode='ldimgmnt' then '3' else '' end) + '"' Subsidiary,
+    '"' + dbo.AcctTreeFormat(a1.scode,'????-???') + '"' account,
+    '"' + (case when inc.scode='usd' then '1' when inc.scode ='cad' then '3' else '' end) + '"' as currency,
+    '"' + convert(varchar,tr.dExchRate) + '"' exchangeRate,
+    '"' + format(tr.SDATEOCCURRED,'MM/dd/yyyy') + '"' tranDate,
+    '"' + format(tr.UPOSTDATE,'MMM yyyy') + '"' postingPeriod,
+    '"' + format(tr.SOTHERDATE1,'MM/dd/yyyy') + '"' dueDate,
+    '"' + (case when isnull(dt.sNotes, '') = '' then tr.sNotes else dt.sNotes end) + '"' memo,
+    '"' + Null + '"' purchaseItemLine_Item,
+    '"' + Null + '"' purchaseItemLine_Quantity,
+    '"' + Null + '"' purchaseItemLine_Description,
+    '"' + Null + '"' purchaseItemLine_Rate,
+    '"' + dt.sSegment1 + '"' purchaseItemLine_department,
+    '"' + dt.sSegment2 + '"' purchaseItemLine_class,
+    '"' + Null + '"' purchaseItemLine_location,
+    '"' + Null + '"' purchaseExpenseLine_Category,
+    '"' + dbo.AcctTreeFormat(a.scode,'????-???') + '"' purchaseExpenseLine_account,
+    '"' + convert(varchar,dt.stranamount) + '"' purchaseExpenseLine_amount,
+    '"' + dt.sSegment1 + '"' purchaseExpenseLine_department,
+    '"' + dt.sSegment2 + '"' purchaseExpenseLine_class,
+    '"' + Null + '"' purchaseExpenseLine_location,
+    '"' + (case when convert(varchar,v.ipaymentterms) = 0 then '' else convert(varchar,v.ipaymentterms) end)+ '"' terms,
+    '"' + Null + '"' customNameofthefieldLabelofthefield,
+    '"' + Null + '"' customNameofthefieldLabelofthefield,
+    '"' + Null + '"' purchaseItemLine_customField1,
+    '"' + Null + '"' purchaseItemLine_customField2
+from Trans tr
+     inner join detail dt on dt.hinvorrec = tr.hmy
+     left join person ps on tr.hPerson = ps.hMy
+     left join vendor v on ps.hmy=v.hmyperson
+     left join property p on p.hMy = dt.hProp
+     left join acct a on a.hMy = dt.hAcct
+     left join acct a1 on tr.HACCRUALACCT=a1.hmy
+     left join INTCURRENCY_INFO inc on inc.hmy=tr.hBaseCurrency
+     left join owner o on o.hMyPerson = p.hLegalentity
+Where 1=1
+and tr.iType = 3
+and tr.iSubType <> 2
+and tr.voider = 0
+and tr.hMy = dt.hInvOrRec
+and dt.hInvOrRec between 300000000
+and 400000000
+and dt.hProp = p.hMy
+and dt.hAcct = a.hMy
+and tr.hPerson = ps.hMy
+and (
+dt.hChkOrChg IS NULL
+or dt.hChkOrChg between 200000000
+and 300000000
+)
+and (
+dt.cashPost IS NULL
+)
+and NOT Exists (
+select
+1
+from
+trans trv
+where
+trv.hMy = tr.hParent1
+and trv.hParent1 = tr.hMy
+and trv.hMy between 300000000
+and 400000000
+and trv.iType = 3
+and trv.voider = -1
+and tr.voided = -1
+)
+and isnull(tr.hFunding, 0) = 0
+and tr.stotalamount<>0
+and o.ucode in ('lcaddlp','ldimgmnt')
+and @Entity = o.ucode
+and @Post_Month = convert(varchar,tr.upostdate,101)
+
+UNION ALL
+
+Select
+    '"' + convert(varchar,v.hmyperson) + '"' externalId,
+    '"' + 'P-' + convert(varchar, tr.hMy - 300000000) + '"' tranId,
+    '"' + v.ucode + '"' vendor,
+    '"' + (case when o.ucode='ldalfens' then '7' else '' end) + '"' Subsidiary,
+    '"' + dbo.AcctTreeFormat(a1.scode,'????-???') + '"' account,
+    '"' + (case when inc.scode='usd' then '1' when inc.scode ='cad' then '3' else '' end) + '"' as currency,
+    '"' + convert(varchar,tr.dExchRate) + '"' exchangeRate,
+    '"' + format(tr.SDATEOCCURRED,'MM/dd/yyyy') + '"' tranDate,
+    '"' + format(tr.UPOSTDATE,'MMM yyyy') + '"' postingPeriod,
+    '"' + format(tr.SOTHERDATE1,'MM/dd/yyyy') + '"' dueDate,
+    '"' + (case when isnull(dt.sNotes, '') = '' then tr.sNotes else dt.sNotes end) + '"' memo,
+    '"' + Null + '"' purchaseItemLine_Item,
+    '"' + Null + '"' purchaseItemLine_Quantity,
+    '"' + Null + '"' purchaseItemLine_Description,
+    '"' + Null + '"' purchaseItemLine_Rate,
+    '"' + dt.sSegment1 + '"' purchaseItemLine_department,
+    '"' + dt.sSegment2 + '"' purchaseItemLine_class,
+    '"' + Null + '"' purchaseItemLine_location,
+    '"' + Null + '"' purchaseExpenseLine_Category,
+    '"' + dbo.AcctTreeFormat(a.scode,'????-???') + '"' purchaseExpenseLine_account,
+    '"' + convert(varchar,dt.stranamount) + '"' purchaseExpenseLine_amount,
+    '"' + dt.sSegment1 + '"' purchaseExpenseLine_department,
+    '"' + dt.sSegment2 + '"' purchaseExpenseLine_class,
+    '"' + Null + '"' purchaseExpenseLine_location,
+    '"' + (case when convert(varchar,v.ipaymentterms) = 0 then '' else convert(varchar,v.ipaymentterms) end)+ '"' terms,
+    '"' + Null + '"' customNameofthefieldLabelofthefield,
+    '"' + Null + '"' customNameofthefieldLabelofthefield,
+    '"' + Null + '"' purchaseItemLine_customField1,
+    '"' + Null + '"' purchaseItemLine_customField2
+from Trans tr
+     inner join detail dt on dt.hinvorrec = tr.hmy
+     left join person ps on tr.hPerson = ps.hMy
+     left join vendor v on ps.hmy=v.hmyperson
+     left join property p on p.hMy = dt.hProp
+     left join acct a on a.hMy = dt.hAcct
+     left join acct a1 on tr.HACCRUALACCT=a1.hmy
+     left join INTCURRENCY_INFO inc on inc.hmy=tr.hBaseCurrency
+     left join owner o on o.hMyPerson = p.hLegalentity
+Where 1=1
+and tr.iType = 3
+and tr.iSubType <> 2
+and tr.voider = 0
+and tr.hMy = dt.hInvOrRec
+and dt.hInvOrRec between 300000000
+and 400000000
+and dt.hProp = p.hMy
+and dt.hAcct = a.hMy
+and tr.hPerson = ps.hMy
+and (
+dt.hChkOrChg IS NULL
+or dt.hChkOrChg between 200000000
+and 300000000
+)
+and (
+dt.cashPost IS NULL
+)
+and NOT Exists (
+select
+1
+from
+trans trv
+where
+trv.hMy = tr.hParent1
+and trv.hParent1 = tr.hMy
+and trv.hMy between 300000000
+and 400000000
+and trv.iType = 3
+and trv.voider = -1
+and tr.voided = -1
+)
+and isnull(tr.hFunding, 0) = 0
+and tr.stotalamount<>0
+and o.ucode='ldalfens'
+and p.scode in ('dalf090','dalf149')
+and @Entity = o.ucode
+and @Post_Month = convert(varchar,tr.upostdate,101)
+
+End
+
+GO
+
+
+/* MANUAL PAID PAYABLE */
+
+IF OBJECT_ID('sp_Dalfen_Paid_payables_manual') IS NOT NULL
+	DROP PROCEDURE sp_Dalfen_Paid_payables_manual
+	
+GO
+
+CREATE PROCEDURE sp_Dalfen_Paid_payables_manual
+ @Entity varchar(30),
+ @Post_Month varchar(10)
+
+as
+Begin
+
+
+Select  
+    'externalId' as externalId,
+    'tranld' tranld, 
+    'payableAccountRef' payableAccountRef,
+    'vendorRef' as vendorRef,
+    'SubsidiaryRef' as SubsidiaryRef,
+    'Address' Address,
+    'tranDate' tranDate,
+    'postingPeriodRef' postingPeriodRef,
+    'exchangeRate' exchangeRate,
+    'currencyRef'  currencyRef,
+    'ToBePrinted' ToBePrinted,
+    'Voucher' Voucher,
+    'Check#' Check#,
+    'memo' memo,
+    'departmentRef' departmentRef,
+   'classRef'   classRef,
+    'locationRef'   locationRef,
+    'customNameofthefieldLabelofthefield' customNameofthefieldLabelofthefield,
+    'customNameofthefieldLabelofthefield' customNameofthefieldLabelofthefield,
+    'applyLine1_tranIdRef' applyLine1_tranIdRef,
+    'applyLine1_discountAmount' applyLine1_discountAmount,
+    'applyLine1_paymentAmount' applyLine1_paymentAmount
+	
+Union All
+
+Select  
+    '"' + convert(varchar,ps.hmy) + '"' as externalId,
+    '"' + convert(VARCHAR(10), TR.hMy - 300000000) + '"' tranld, 
+    '"' + dbo.AcctTreeFormat(ac.scode,'????-???') + '"' payableAccountRef,
+    '"' + ps.ucode + '"' as vendorRef,
+    '"' + (case when o.ucode='lcaddlp' then '4' when o.ucode='ldimgmnt' then '3' else '' end) + '"' as SubsidiaryRef,
+    '"' + Null + '"' Address,
+    '"' + format(tc.SDATEOCCURRED,'MM/dd/yyyy') + '"' tranDate,
+    '"' + format(tc.upostdate,'MMM yyyy') + '"' postingPeriodRef,
+    '"' + convert(Varchar,tr.dExchRate) + '"' exchangeRate,
+    '"' + (case when ic.Scode = 'usd' then '1' else '3' end) + '"'  currencyRef,
+    '"' + Null + '"' ToBePrinted,
+    '"' + Null + '"' Voucher,
+    '"' + Convert(varchar,tc.uref) + '"' Check#,
+    '"' + (case when isnull(d.sNotes, '') = '' then tr.sNotes else d.sNotes end) + '"' memo,
+    '"' + d.ssegment1 + '"' departmentRef,
+    '"' + d.ssegment2 + '"' classRef,
+    '"' + d.ssegment3 + '"' locationRef,
+    '"' + Null + '"' customNameofthefieldLabelofthefield,
+    '"' + Null + '"' customNameofthefieldLabelofthefield,
+    '"' + 'P-' + tr.uref + '"' applyLine1_tranIdRef,
+    '"' + Null + '"' applyLine1_discountAmount,
+    '"' + convert(varchar,d.stranamount) + '"' applyLine1_paymentAmount
+from
+    Trans tr
+    inner join detail d on d.hinvorrec = tr.hmy
+    left Join Trans tc on tc.hmy = d.hChkOrChg 
+    left join person ps on tr.hPerson = ps.hMy
+    left join property p on p.hMy = d.hProp
+    left join acct a on a.hMy = d.hAcct
+    left join acct ac on ac.hmy = tr.HACCRUALACCT
+    left join INTCURRENCY_INFO ic on tr.htrancurrency = ic.hmy
+    LEFT join owner o on o.hMyPerson = p.hLegalentity
+Where
+    tr.iType = 3
+    and tr.hMy between 300000000 and 400000000
+    and tr.iSubType <> 2
+    and tr.voider = 0
+    and tr.hMy = d.hInvOrRec
+    and d.hInvOrRec between 300000000 and 400000000
+    and d.hProp = p.hMy
+    and d.hAcct = a.hMy
+    and ac.hmy = tr.HACCRUALACCT
+    and tr.hPerson = ps.hMy
+    and d.hChkOrChg between 200000000 and 300000000
+    and o.ucode in  ('lcaddlp','ldimgmnt')
+	and @Entity = o.ucode
+	and @Post_Month = convert(varchar,tc.upostdate,101)
+Union all
+
+Select  
+    '"' + convert(varchar,ps.hmy) + '"' as externalId,
+    '"' + convert(VARCHAR(10), TR.hMy - 300000000) + '"' tranld, 
+    '"' + dbo.AcctTreeFormat(ac.scode,'????-???') + '"' payableAccountRef,
+    '"' + ps.ucode + '"' as vendorRef,
+    '"' + (case when o.ucode='ldalfens' then '7' else '' end) + '"' as SubsidiaryRef,
+    '"' + Null+ '"' Address,
+    '"' + format(tc.SDATEOCCURRED,'MM/dd/yyyy') + '"' tranDate,
+    '"' + format(tc.upostdate,'MMM yyyy') + '"' postingPeriodRef,
+    '"' + convert(Varchar,tr.dExchRate) + '"' exchangeRate,
+    '"' + (case when ic.Scode = 'usd' then '1' else '3' end) + '"'  currencyRef,
+    '"' + Null + '"' ToBePrinted,
+    '"' + Null + '"' Voucher,
+    '"' + Convert(varchar,tc.uref) + '"' Check#,
+    '"' + (case when isnull(d.sNotes, '') = '' then tr.sNotes else d.sNotes end) + '"' memo,
+    '"' + d.ssegment1 + '"' departmentRef,
+    '"' + d.ssegment2 + '"' classRef,
+    '"' + d.ssegment3 + '"' locationRef,
+    '"' + Null + '"' customNameofthefieldLabelofthefield,
+    '"' + Null + '"' customNameofthefieldLabelofthefield,
+    '"' + 'P-' + tr.uref + '"' applyLine1_tranIdRef,
+    '"' + Null + '"' applyLine1_discountAmount,
+    '"' + convert(varchar,d.stranamount) + '"' applyLine1_paymentAmount
+from
+    Trans tr
+    inner join detail d on d.hinvorrec = tr.hmy
+    left Join Trans tc on tc.hmy = d.hChkOrChg 
+    left join person ps on tr.hPerson = ps.hMy
+    left join property p on p.hMy = d.hProp
+    left join acct a on a.hMy = d.hAcct
+    left join acct ac on ac.hmy = tr.HACCRUALACCT
+    left join INTCURRENCY_INFO ic on tr.htrancurrency = ic.hmy
+    LEFT join owner o on o.hMyPerson = p.hLegalentity
+Where
+    tr.iType = 3
+    and tr.hMy between 300000000 and 400000000
+    and tr.iSubType <> 2
+    and tr.voider = 0
+    and tr.hMy = d.hInvOrRec
+    and d.hInvOrRec between 300000000 and 400000000
+    and d.hProp = p.hMy
+    and d.hAcct = a.hMy
+    and ac.hmy = tr.HACCRUALACCT
+    and tr.hPerson = ps.hMy
+    and d.hChkOrChg between 200000000 and 300000000
+    and o.ucode in  ('ldalfens')
+    and p.scode in ('dalf090', 'dalf149')
+	and @Entity = o.ucode
+	and @Post_Month = convert(varchar,tc.upostdate,101)
+	
+End
+
+GO
+
+
+
+/* MANUAL JOURNAL */
+
+
+IF OBJECT_ID('sp_Dalfen_MNJournal') IS NOT NULL
+    DROP PROCEDURE sp_Dalfen_MNJournal
+	
+GO	
+	
+
+CREATE PROCEDURE sp_Dalfen_MNJournal
+ @Entity varchar(30),
+ @Post_Month varchar(10)
+ 
+as
+Begin
+
+select 
+	'tranId' tranId,
+	'subsidiary' subsidiary,
+	'currency' currency,
+	'exchangeRate' exchangeRate,
+	'postingPeriod' postingPeriod,
+	'tranDate' tranDate,
+	'reversalDate' reversalDate,
+	'isDeferred' isDeferred,
+	'journalItemLine_accountRef' journalItemLine_accountRef,
+	'journalItemLine_debitAmount' journalItemLine_debitAmount,
+	'journalItemLine_creditAmoun' journalItemLine_creditAmount,
+	'journalItemLine_memo' journalItemLine_memo,
+	'journalItemLine_entityRef' journalItemLine_entityRef,
+	'journalItemLine_departmentRef' journalItemLine_departmentRef,
+	'journalItemLine_classRef' journalItemLine_classRef,
+	'journalItemLine_locationRef' journalItemLine_locationRef,
+	'journalItemLine_taxCodeRef' journalItemLine_taxCodeRef,
+	'journalItemLine_taxCodeAmount' journalItemLine_taxCodeAmount
+
+Union all
+
+select
+	'"' + 'J-' + convert(varchar, tr.hMy - 1000000000) + '"' tranId,
+	'"' + (case when o.ucode='lcaddlp' then '4' when o.ucode='ldimgmnt' then '3' else '' end) + '"' subsidiary,
+	'"' + (case when inc.scode='usd' then '1' when inc.scode ='cad' then '3' else '' end) + '"' as currency,
+	'"' + Convert(varchar,dt.dExchRate) + '"' exchangeRate,
+	'"' + format(tr.UPOSTDATE,'MMM yyyy') + '"' postingPeriod,
+	'"' + format(tr.SDATECREATED,'MM/dd/yyyy') + '"' tranDate,
+	'"' + (case when tr.hparent1=0 then '' else format(tr.SOTHERDATE1,'MM/dd/yyyy') end) + '"' as reversalDate,
+	'"' + (case when tr.hparent1=0 then 'False' else 'True' end) + '"' as isDeferred,
+	'"' + dbo.AcctTreeFormat(a.scode,'????-???') + '"' journalItemLine_accountRef,
+	'"' + (case when convert(varchar,dt.samount) > '0' then convert(varchar,dt.samount) else '0' end) + '"' journalItemLine_debitAmount,
+	'"' + (case when convert(varchar,dt.samount) < '0' then convert(varchar,dt.samount) else '0' end) + '"' journalItemLine_creditAmount,
+	'"' + tr.snotes + '"' journalItemLine_memo,
+	'"' + Null + '"' journalItemLine_entityRef,
+	'"' + dt.ssegment1 + '"' journalItemLine_departmentRef,
+	'"' + Null + '"' journalItemLine_classRef,
+	'"' + Null + '"' journalItemLine_locationRef,
+	'"' + Null + '"' journalItemLine_taxCodeRef,
+	'"' + Null + '"' journalItemLine_taxCodeAmount
+from Trans tr
+     left join detail dt on dt.hinvorrec = tr.hmy
+     left join person ps on tr.hPerson = ps.hMy
+     left join vendor v on ps.hmy=v.hmyperson
+     left join property p on p.hMy = dt.hProp
+     left join acct a on a.hMy = dt.hAcct
+     left join INTCURRENCY_INFO inc on inc.hmy=dt.htrancurrency
+     left join owner o on o.hMyPerson = p.hLegalentity
+Where 1=1
+and tr.iType = 10
+and tr.hMy = dt.hInvOrRec
+and dt.hProp = p.hMy
+and dt.hAcct = a.hMy
+and o.ucode in ('lcaddlp','ldimgmnt')
+and @Entity = o.ucode
+and @Post_Month = convert(varchar,tr.upostdate,101)
+
+Union all 
+
+select
+	'"' + 'J-' + convert(varchar, tr.hMy - 1000000000) + '"' tranId,
+	'"' + (case when o.ucode='ldalfens' then '7' else '' end) + '"' subsidiary,
+	'"' + (case when inc.scode='usd' then '1' when inc.scode ='cad' then '3' else '' end) + '"' as currency,
+	'"' + Convert(varchar,dt.dExchRate) + '"' exchangeRate,
+	'"' + format(tr.UPOSTDATE,'MMM yyyy') + '"' postingPeriod,
+	'"' + format(tr.SDATECREATED,'MM/dd/yyyy') + '"' tranDate,
+	'"' + (case when tr.hparent1=0 then '' else format(tr.SOTHERDATE1,'MM/dd/yyyy') end) + '"' as reversalDate,
+	'"' + (case when tr.hparent1=0 then 'False' else 'True' end) + '"' as isDeferred,
+	'"' + dbo.AcctTreeFormat(a.scode,'????-???') + '"' journalItemLine_accountRef,
+	'"' + (case when convert(varchar,dt.samount) > '0' then convert(varchar,dt.samount) else '0' end) + '"' journalItemLine_debitAmount,
+	'"' + (case when convert(varchar,dt.samount) < '0' then convert(varchar,dt.samount) else '0' end) + '"' journalItemLine_creditAmount,
+	'"' + tr.snotes + '"' journalItemLine_memo,
+	'"' + Null + '"' journalItemLine_entityRef,
+	'"' + dt.ssegment1 + '"' journalItemLine_departmentRef,
+	'"' + Null + '"' journalItemLine_classRef,
+	'"' + Null + '"' journalItemLine_locationRef,
+	'"' + Null + '"' journalItemLine_taxCodeRef,
+	'"' + Null + '"' journalItemLine_taxCodeAmount
+from Trans tr
+     left join detail dt on dt.hinvorrec = tr.hmy
+     left join person ps on tr.hPerson = ps.hMy
+     left join vendor v on ps.hmy=v.hmyperson
+     left join property p on p.hMy = dt.hProp
+     left join acct a on a.hMy = dt.hAcct
+     left join INTCURRENCY_INFO inc on inc.hmy=dt.htrancurrency
+     left join owner o on o.hMyPerson = p.hLegalentity
+Where 1=1
+and tr.iType = 10
+and tr.hMy = dt.hInvOrRec
+and dt.hProp = p.hMy
+and dt.hAcct = a.hMy
+and o.ucode = 'ldalfens'
+and p.scode in ('dalf090','dalf149')
+and @Entity = o.ucode
+and @Post_Month = convert(varchar,tr.upostdate,101)
+
+End
+
+GO
+
+
+/* INSERT FOR AUTOMATION */
+
+/*VENDOR INSERT */
+
+INSERT INTO ExportData(sCode,
+sName,
+sProcedureName,
+sColumnDelimiter,
+sFilePath,
+sFileName,
+sFileNameFormat,
+sFileExtension,
+bAppend,
+bInActive 
+)
+SELECT 'NSVendor', 'Netsuite Vendor File','sp_Dalfen_Vendors',',','\\asp1.yardi.com\ffs\fusersdefpaths\Dalfens Limited 66211\Live\Netsuite\','Netsuite_Vendor','NODATE','csv',0,0 
+WHERE NOT EXISTS(select 1 from ExportData where scode='NSVendor')
+
+GO
+
+/*OPEN PAYABLES INSERT*/
+
+INSERT INTO ExportData(sCode,
+sName,
+sProcedureName,
+sColumnDelimiter,
+sFilePath,
+sFileName,
+sFileNameFormat,
+sFileExtension,
+bAppend,
+bInActive 
+)
+SELECT 'NSOpnpay', 'Netsuite Open Payables File','sp_Dalfen_OpenPayables',',','\\asp1.yardi.com\ffs\fusersdefpaths\Dalfens Limited 66211\Live\Netsuite\','Netsuite_OpenPayables','NODATE','csv',0,0 
+WHERE NOT EXISTS(select 1 from ExportData where scode='NSOpnpay')
+
+GO
+
+/* PAID PAYABLES INSERT */
+
+INSERT INTO ExportData(sCode,
+sName,
+sProcedureName,
+sColumnDelimiter,
+sFilePath,
+sFileName,
+sFileNameFormat,
+sFileExtension,
+bAppend,
+bInActive 
+)
+SELECT 'NSpadpay', 'Netsuite Paid Payables File','sp_Dalfen_Paid_payables',',','\\asp1.yardi.com\ffs\fusersdefpaths\Dalfens Limited 66211\Live\Netsuite\','Netsuite_PaidPayables','NODATE','csv',0,0 
+WHERE NOT EXISTS(select 1 from ExportData where scode='NSpadpay')
+
+GO
+
+/* JOURNAL INSERT */
+
+INSERT INTO ExportData(sCode,
+sName,
+sProcedureName,
+sColumnDelimiter,
+sFilePath,
+sFileName,
+sFileNameFormat,
+sFileExtension,
+bAppend,
+bInActive 
+)
+SELECT 'NSJE', 'Netsuite Journal File','sp_Dalfen_Journal',',','\\asp1.yardi.com\ffs\fusersdefpaths\Dalfens Limited 66211\Live\Netsuite\','Netsuite_Journal','NODATE','csv',0,0 
+WHERE NOT EXISTS(select 1 from ExportData where scode='NSJE')
+
+GO
+
+
+/* INSERT SECTION FOR MANUAL */
+
+
+/* INSERT FOR MANUAL Vendors */
+
+INSERT INTO ExportData(sCode,
+sName,
+sProcedureName,
+sColumnDelimiter,
+sFilePath,
+sFileName,
+sFileNameFormat,
+sFileExtension,
+bAppend,
+bInActive 
+)
+SELECT 'MNVendor', 'Manual Vendor File','sp_Dalfen_MNVendors',',','\\asp1.yardi.com\ffs\fusersdefpaths\Dalfens Limited 66211\Live\Netsuite\','Manual_Vendor','NODATE','csv',0,0 
+WHERE NOT EXISTS(select 1 from ExportData where scode='MNVendor')
+
+
+/* INSERT OF MANUAL OPEN PAYABLES */ 
+
+
+INSERT INTO ExportData(sCode,
+sName,
+sProcedureName,
+sColumnDelimiter,
+sFilePath,
+sFileName,
+sFileNameFormat,
+sFileExtension,
+bAppend,
+bInActive 
+)
+SELECT 'MNOpnpay', 'Manual Open Payables File','sp_Dalfen_MNOpenPayables',',','\\asp1.yardi.com\ffs\fusersdefpaths\Dalfens Limited 66211\Live\Netsuite\','Manual_OpenPayables','NODATE','csv',0,0 
+WHERE NOT EXISTS(select 1 from ExportData where scode='MNOpnpay')
+
+GO
+
+
+/* INSERT FOR MANUAL PAID PAYABLE */
+
+INSERT INTO ExportData(sCode,
+sName,
+sProcedureName,
+sColumnDelimiter,
+sFilePath,
+sFileName,
+sFileNameFormat,
+sFileExtension,
+bAppend,
+bInActive 
+)
+SELECT 'MNpadpay', 'Manual Paid Payables File','sp_Dalfen_Paid_payables_manual',',','\\asp1.yardi.com\ffs\fusersdefpaths\Dalfens Limited 66211\Live\Netsuite\','Manual_PaidPayables','NODATE','csv',0,0 
+WHERE NOT EXISTS(select 1 from ExportData where scode='MNpadpay')
+
+GO
+
+
+
+/* INSERT OF MANUAL JOURNALS */ 
+
+INSERT INTO ExportData(sCode,
+sName,
+sProcedureName,
+sColumnDelimiter,
+sFilePath,
+sFileName,
+sFileNameFormat,
+sFileExtension,
+bAppend,
+bInActive 
+)
+SELECT 'MNJE', 'Manual Journal File','sp_Dalfen_MNJournal',',','\\asp1.yardi.com\ffs\fusersdefpaths\Dalfens Limited 66211\Live\Netsuite\','Manual_Journal','NODATE','csv',0,0 
+WHERE NOT EXISTS(select 1 from ExportData where scode='MNJE')
+
+GO
+
+
+
+Declare @hmyTask int, @hMyStepTemplate int, @hMyTSStep int
+Declare @TaskCode varchar(8)
+SET @TaskCode = 'NetSuite'
+
+if (select count(*) from TSTask where sCode = @TaskCode)=0
+begin
+    
+	insert into TSTask(sCode,sName,sDesc, bSysTask) values (@TaskCode,'Netsuite Data Extractor','Netsuite Data Extractor', 0)
+	select @hMyStepTemplate = hMy from TSStepTemplate where sCode = 'APPTASK' 
+	
+    set @hMyTask = scope_identity()
+	
+	
+	
+	/*Vendor Data*/
+	
+	 insert into TSStep (hTSStepTemplate, hTSTask, sName, sDesc, iOrder, bInActive, bExecuteOnFailureOnly)
+	 values(@hMyStepTemplate, @hMyTask, 'Create Vendor File', 'Create Vendor File',10,0,NULL)
+	 Set @hMyTSStep = scope_identity()
+	 
+	 insert into TSStepDetail(hTSStep, sName, sValue, bPassword)  values(@hMyTSStep, 'ClassName','YSI.Utils.ExportData.dll#YSI.Utils.ExportData.TaskClasses.ysiExportToFileTask', 0)
+	 insert into TSStepDetail(hTSStep, sName, sValue, bPassword)  values(@hMyTSStep, 'PropertySecurityUser','', 0)
+	 insert into TSStepDetail(hTSStep, sName, sValue, bPassword)  values(@hMyTSStep, 'URL','&Code=NSVendor&1=1', 0)
+	 
+	 
+	 
+	 /*Open Payables data */
+	 
+	 insert into TSStep (hTSStepTemplate, hTSTask, sName, sDesc, iOrder, bInActive, bExecuteOnFailureOnly)
+	 values(@hMyStepTemplate, @hMyTask, 'Create Open Payables File', 'Create Open Payables File',10,0,NULL)
+	 Set @hMyTSStep = scope_identity()
+	 
+	 insert into TSStepDetail(hTSStep, sName, sValue, bPassword)  values(@hMyTSStep, 'ClassName','YSI.Utils.ExportData.dll#YSI.Utils.ExportData.TaskClasses.ysiExportToFileTask', 0)
+	 insert into TSStepDetail(hTSStep, sName, sValue, bPassword)  values(@hMyTSStep, 'PropertySecurityUser','', 0)
+	 insert into TSStepDetail(hTSStep, sName, sValue, bPassword)  values(@hMyTSStep, 'URL','&Code=NSOpnpay&1=1', 0)
+	 
+	 
+	 
+	 /* paid payables data */
+	 
+	 insert into TSStep (hTSStepTemplate, hTSTask, sName, sDesc, iOrder, bInActive, bExecuteOnFailureOnly)
+	 values(@hMyStepTemplate, @hMyTask, 'Create Paid Payables File', 'Create Paid Payables File',10,0,NULL)
+	 Set @hMyTSStep = scope_identity()
+	 
+	 insert into TSStepDetail(hTSStep, sName, sValue, bPassword)  values(@hMyTSStep, 'ClassName','YSI.Utils.ExportData.dll#YSI.Utils.ExportData.TaskClasses.ysiExportToFileTask', 0)
+	 insert into TSStepDetail(hTSStep, sName, sValue, bPassword)  values(@hMyTSStep, 'PropertySecurityUser','', 0)
+	 insert into TSStepDetail(hTSStep, sName, sValue, bPassword)  values(@hMyTSStep, 'URL','&Code=NSpadpay&1=1', 0)
+	  
+	  
+	 /* Journal data */
+	 
+	 insert into TSStep (hTSStepTemplate, hTSTask, sName, sDesc, iOrder, bInActive, bExecuteOnFailureOnly)
+	 values(@hMyStepTemplate, @hMyTask, 'Create Journal File', 'Create Journal File',10,0,NULL)
+	 Set @hMyTSStep = scope_identity()
+	 
+	 insert into TSStepDetail(hTSStep, sName, sValue, bPassword)  values(@hMyTSStep, 'ClassName','YSI.Utils.ExportData.dll#YSI.Utils.ExportData.TaskClasses.ysiExportToFileTask', 0)
+	 insert into TSStepDetail(hTSStep, sName, sValue, bPassword)  values(@hMyTSStep, 'PropertySecurityUser','', 0)
+	 insert into TSStepDetail(hTSStep, sName, sValue, bPassword)  values(@hMyTSStep, 'URL','&Code=NSJE&1=1', 0)  
+	 
+	 
+	 
+	 /*Create Task Scheduler*/
+	  
+	IF NOT EXISTS (
+			SELECT sName
+			FROM TSSchedule
+			WHERE sName = @TaskCode
+			)
+	BEGIN
+		/* Create the Task Schedule */
+		INSERT TSSchedule (
+			hTSTask
+			,hYardiSchedule
+			,sName
+			,sDesc
+			,bInactive
+			,dtLastRun
+			,iStatus
+			,iTimeOut
+			,iPriority
+			,bNotifyOnFailure
+			,sNotifyOnFailureList
+			,bNotifyOnSuccess
+			,sNotifyOnSuccessList
+			,bRunNow
+			)
+		SELECT tsk.hMy AS hTSTask
+			,NULL AS hYardiSchedule
+			,@TaskCode AS sName
+			,'NetSuite Data Extractor' AS sDesc
+			,0 AS bInactive
+			,NULL AS dtLastRun
+			,0 AS iStatus
+			,0 AS iTimeOut
+			,0 AS iPriority
+			,-1 AS bNotifyOnFailure
+			,'' sNotifyOnFailureList
+			,0 AS bNotifyOnSuccess
+			,NULL AS sNotifyOnSuccessList
+			,0 AS bRunNow
+		FROM TSTask tsk
+		WHERE tsk.sCode = @TaskCode;
+	END
+	
+end 	
+//end sql
